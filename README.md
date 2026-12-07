@@ -399,7 +399,7 @@ Contributions are welcome! Feel free to open issues or submit pull requests.
 
 ## Add a Star: <a href="https://github.com/lucaselblanc/pollardslambda/stargazers"><img src="https://img.shields.io/github/stars/lucaselblanc/pollardslambda?style=flat-square" alt="GitHub stars" style="vertical-align: bottom; width: 65px; height: auto;"></a>
 
-## Donations: bc1pxqwuyfwvttjgttfmpt0gk0n7yzw3k7cyzzpc3rsc4lumr8ywythsj0rrhd
+## Donations: bc1q9zexzt8yp3nnnpvqdfe67zrd3jw0e9g48y4ywy
 
 ## License
 
