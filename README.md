@@ -93,11 +93,14 @@ When two distinct walks collide on the same $x$-coordinate ($R_1 = \pm R_2$), th
 50 bits ≈ 00:00:00
 55 bits ≈ 00:00:00
 60 bits ≈ 00:00:00
-65 bits ≈ 00:00:01
+65 bits ≈ 00:00:00
 70 bits ≈ 00:00:04
-75 bits ≈ 00:00:24
-80 bits ≈ 00:02:16
-90 bits ≈ 01:12:39
+75 bits ≈ 00:00:27
+80 bits ≈ 00:02:37
+85 bits ≈ 00:14:50
+90 bits ≈ 01:23:58
+95 bits ≈ 07:55:00
+100 bits ≈ 1d 20:47:00
 ```
 
 ## Average k-Factor
