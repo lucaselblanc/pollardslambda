@@ -328,6 +328,8 @@ Due to the stochastic nature of Monte Carlo walks, individual runs with $k < 1.1
 [Galbraith & Ruprai - Using Equivalence Classes to Accelerate Solving
 the Discrete Logarithm Problem in a Short
 Interval (2010)](https://eprint.iacr.org/2010/615.pdf)
+
+[A variant of the Galbraith–Ruprai algorithm for discrete logarithms with improved complexity (2018)](https://link.springer.com/article/10.1007/s10623-018-0492-3)
                                       
 [SECG - SEC 2: Recommended Elliptic Curve Domain Parameters (secp256k1 specification) (2010)](https://www.secg.org/sec2-v2.pdf)
 
