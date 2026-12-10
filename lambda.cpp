@@ -875,7 +875,9 @@ uint256_t lambda(std::string target_pubkey_hex, int key_range, int WALKERS, int 
     std::mt19937_64 salt(target_affine.x[0]);
 
     uint256_t stepSize = {};
-    const int wild_half_bits = key_range - 3; // N/4 = 2^(key_range - 3)
+    constexpr int ALPHA_SHIFT = 4; //𝛼 = 0.0625
+    const int wild_half_bits = (key_range - 2) - ALPHA_SHIFT; // (𝛼 / 2) * N
+    //const int wild_half_bits = key_range - 3; // N/4 = 2^(key_range - 3) G.Ruprai
     const int sqrt_theta_bits = DP_BITS >> 1; // exp sqrt(theta) = 2^(-DP_BITS/2)
     const int margin_shift = 3;               // ~0.72% to ~1.02% of N
 
@@ -915,7 +917,7 @@ uint256_t lambda(std::string target_pubkey_hex, int key_range, int WALKERS, int 
     }
 
     uint256_t gk{};
-    int g_bit = key_range - 2; ///N÷2
+    int g_bit = key_range - 2; /// N÷2 G.Ruprai
     if (g_bit >= 0 && g_bit < 256) {
         gk.limbs[g_bit / 64] = 1ULL << (g_bit % 64);
     } else {
@@ -923,7 +925,9 @@ uint256_t lambda(std::string target_pubkey_hex, int key_range, int WALKERS, int 
     }
 
     uint256_t hk{};
-    int h_bit = key_range - 2; ///N÷2
+    //int h_bit = key_range - 2; /// N÷2 G.Ruprai
+    int h_bit = (key_range - 1) - ALPHA_SHIFT; /// (hk = alpha * N) Y. Zhu et al
+
     if (h_bit >= 0 && h_bit < 256) {
         hk.limbs[h_bit / 64] = 1ULL << (h_bit % 64);
     } else {
@@ -931,7 +935,9 @@ uint256_t lambda(std::string target_pubkey_hex, int key_range, int WALKERS, int 
     }
 
     uint256_t qk{};
-    int q_bit = key_range - 3; ///N÷4
+    //int q_bit = key_range - 3; /// N÷4 G.Ruprai
+    int q_bit = (key_range - 2) - ALPHA_SHIFT; /// (qk = (alpha / 2) * N) Y. Zhu et al
+
     if (q_bit >= 0 && q_bit < 256) {
         qk.limbs[q_bit / 64] = 1ULL << (q_bit % 64);
     } else {
@@ -1497,7 +1503,7 @@ uint256_t lambda(std::string target_pubkey_hex, int key_range, int WALKERS, int 
 
     std::thread progress_thread([&]() {
         const long double M = ldexpl(1.0L, (key_range - 1));
-        const long double GR_CONST = (5.0L * sqrtl(2.0L) / 4.0L - 1.0L) * sqrtl(acosl(-1.0L));
+        const long double prob_50 = sqrtl(2.0L * logl(2.0L));
         using Clock = std::chrono::steady_clock;
         auto last = Clock::now();
         unsigned long long prev_iters = total_iters.load(std::memory_order_relaxed);
@@ -1523,7 +1529,7 @@ uint256_t lambda(std::string target_pubkey_hex, int key_range, int WALKERS, int 
                     if (ops_ps == 0) return 0.0L;
                     const long double theta = std::ldexp(1.0L, -DP_BITS);
                     const long double t = static_cast<long double>(cores) / static_cast<long double>(ops_ps);
-                    const long double exp_steps = (GR_CONST * std::pow(2.0L, (key_range - 1) / 2.0L)) / static_cast<long double>(cores) + (1.0L / theta);
+                    const long double exp_steps = (prob_50 * std::pow(2.0L, (key_range - 1) / 2.0L)) / static_cast<long double>(cores) + (1.0L / theta);
                     return exp_steps * t;
                 };
 
