@@ -1644,13 +1644,55 @@ uint256_t lambda(std::string target_pubkey_hex, int& key_range, int WALKERS, int
 }
 
 void save_key(const std::string& pub_key_hex, const uint256_t& priv_key) {
-    std::ofstream outfile("DISCRETE_LOGS_SOLVED", std::ios::app);
-    if (outfile.is_open()) {
-        outfile << pub_key_hex << " : " << uint256_to_hex(priv_key) << "\n";
-        outfile.close();
-        std::cout << ORANGE << "[INFO!] " << RESET << "Key successfully saved in " << RESET << BLUE << "DISCRETE_LOGS_SOLVED" << RESET << std::endl;
+    static std::mutex file_mutex;
+    static phmap::flat_hash_set<std::string> saved_keys;
+    static bool is_loaded = false;
+
+    const char* filename = "DISCRETE_LOGS_SOLVED";
+    const std::string priv_hex = uint256_to_hex(priv_key);
+
+    std::lock_guard<std::mutex> lock(file_mutex);
+
+    if (!is_loaded) {
+        std::ifstream infile(filename);
+        if (infile.is_open()) {
+            std::string line;
+            while (std::getline(infile, line)) {
+                size_t sep = line.find(" : ");
+                if (sep != std::string::npos) {
+                    std::string loaded_priv = line.substr(sep + 3);
+                    if (loaded_priv.size() == priv_hex.size()) {
+                        saved_keys.insert(std::move(loaded_priv));
+                    }
+                }
+            }
+            infile.close();
+        }
+        is_loaded = true;
+    }
+
+    if (saved_keys.contains(priv_hex)) {
+        std::cout << ORANGE << "[INFO!] " << RESET << "Key already exists in " << BLUE << filename << RESET << std::endl;
+        return;
+    }
+
+    int fd = ::open(filename, O_WRONLY | O_CREAT | O_APPEND, 0644);
+    if (fd < 0) {
+        std::cerr << RED << "[ERROR!] Unable to open file: " << std::strerror(errno) << RESET << std::endl;
+        return;
+    }
+
+    std::string record = pub_key_hex + " : " + priv_hex + "\n";
+    ssize_t written = ::write(fd, record.data(), record.size());
+
+    if (written == static_cast<ssize_t>(record.size()) && ::fsync(fd) == 0) {
+        ::close(fd);
+        saved_keys.insert(priv_hex);
+        std::cout << ORANGE << "[INFO!] " << RESET << "Key successfully saved in " << RESET << BLUE << filename << RESET << std::endl;
     } else {
-        std::cerr << RED << "[ERROR!] We were unable to open the file to save the key!" << RESET << std::endl;
+        int err = errno;
+        ::close(fd);
+        std::cerr << RED << "[ERROR!] Failed to flush key to disk: " << std::strerror(err) << RESET << std::endl;
     }
 }
 
